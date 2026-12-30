@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MESO — AI Invoice Verification & Document Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --brand-50:#eef4ff; --brand-100:#d9e5ff; --brand-200:#b8cdff;
+  --brand-500:#3b6ef6; --brand-600:#2a56d6; --brand-700:#1f40a8; --brand-900:#0f1f52;
+  --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1;
+  --slate-400:#94a3b8; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155; --slate-900:#0f172a;
+  --green-50:#ecfdf5; --green-600:#059669; --green-700:#047857; --green-200:#a7f3d0;
+  --red-50:#fef2f2; --red-600:#dc2626; --red-700:#b91c1c; --red-200:#fecaca;
+  --amber-50:#fffbeb; --amber-600:#d97706; --amber-700:#b45309; --amber-200:#fde68a;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--slate-900);background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;font-size:14px}
+.container{max-width:1120px;margin:0 auto;padding:0 20px}
+.hidden{display:none!important}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;transition:all .15s ease;white-space:nowrap}
+.btn-primary{background:var(--brand-600);color:#fff;box-shadow:0 1px 2px rgba(42,86,214,.2)}
+.btn-primary:hover{background:var(--brand-700)}
+.btn-secondary{background:#fff;color:var(--slate-700);border:1px solid var(--slate-300)}
+.btn-secondary:hover{background:var(--slate-50)}
+.btn-white{background:#fff;color:var(--brand-700)}
+.btn-white:hover{background:var(--slate-100)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-block{width:100%}
+
+/* Card */
+.card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);padding:24px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--slate-200)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;max-width:1120px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.brand svg{color:var(--brand-600)}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-size:14px;font-weight:500;color:var(--slate-600);transition:color .15s}
+.nav-links a:hover{color:var(--slate-900)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-right a.signin{font-size:14px;font-weight:500;color:var(--slate-600)}
+.nav-right a.signin:hover{color:var(--slate-900)}
+.nav-toggle{display:none;padding:6px}
+.nav-mobile{display:none;padding:16px 20px;border-top:1px solid var(--slate-200);background:#fff}
+.nav-mobile a{display:block;padding:8px 0;font-size:14px;font-weight:500;color:var(--slate-700)}
+.nav-mobile .btn{margin-top:8px;width:100%}
+
+/* Hero */
+.hero{padding:80px 0 40px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:800px;height:400px;background:radial-gradient(ellipse,rgba(59,110,246,.08),transparent 70%);pointer-events:none}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:var(--brand-50);border:1px solid var(--brand-100);border-radius:999px;font-size:12px;font-weight:600;color:var(--brand-700)}
+.hero h1{font-size:56px;font-weight:900;letter-spacing:-.03em;line-height:1.05;margin:24px auto 0;max-width:760px}
+.hero p.sub{font-size:18px;color:var(--slate-600);margin:20px auto 0;max-width:600px}
+.hero-cta{display:flex;gap:12px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+.hero-note{font-size:12px;color:var(--slate-400);margin-top:16px}
+
+/* Stats */
+.stats{border-top:1px solid var(--slate-200);margin-top:56px;padding:32px 0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center}
+.stat-k{font-size:26px;font-weight:800;color:var(--slate-900)}
+.stat-v{font-size:13px;color:var(--slate-500);margin-top:2px}
+
+/* Sections */
+section.sec{padding:88px 0}
+section.sec.bg{background:var(--slate-50)}
+.sec-head{text-align:center;max-width:640px;margin:0 auto 56px}
+.sec-head h2{font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.sec-head p{color:var(--slate-600);margin-top:14px;font-size:16px}
+
+/* Features */
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature .ico{width:44px;height:44px;border-radius:10px;background:var(--brand-50);color:var(--brand-600);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.feature h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.feature p{font-size:14px;color:var(--slate-600);line-height:1.55}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.step-num{font-size:36px;font-weight:900;color:var(--brand-100);line-height:1}
+.step h3{font-size:15px;font-weight:700;margin-top:6px}
+.step p{font-size:14px;color:var(--slate-600);margin-top:4px}
+
+/* Pricing */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.price-card{display:flex;flex-direction:column}
+.price-card.pop{border-color:var(--brand-500);box-shadow:0 0 0 3px var(--brand-100)}
+.pop-tag{align-self:flex-start;padding:3px 10px;background:var(--brand-50);color:var(--brand-700);font-size:11px;font-weight:700;border-radius:999px;margin-bottom:12px;text-transform:uppercase;letter-spacing:.04em}
+.price-card h3{font-size:17px;font-weight:800}
+.price-row{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.price-inr{font-size:32px;font-weight:900;letter-spacing:-.02em}
+.price-usd{font-size:13px;color:var(--slate-500)}
+.price-vol{font-size:13px;color:var(--slate-600);margin-top:4px}
+.price-over{font-size:12px;color:var(--slate-400)}
+.price-feats{list-style:none;margin:20px 0;flex:1;display:flex;flex-direction:column;gap:10px}
+.price-feats li{display:flex;gap:8px;font-size:14px;color:var(--slate-600);align-items:flex-start}
+.price-feats svg{color:var(--brand-600);flex-shrink:0;margin-top:2px}
+
+/* FAQ */
+.faq{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+details.card{cursor:pointer;padding:0}
+details.card summary{padding:18px 22px;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";font-size:22px;color:var(--slate-400);font-weight:400;transition:transform .2s}
+details.card[open] summary::after{transform:rotate(45deg)}
+details.card p{padding:0 22px 18px;font-size:14px;color:var(--slate-600);line-height:1.6}
+
+/* CTA */
+.cta{background:var(--brand-600);padding:72px 0;text-align:center;color:#fff}
+.cta h2{font-size:34px;font-weight:800;letter-spacing:-.02em;max-width:680px;margin:0 auto}
+.cta .btn{margin-top:28px}
+
+/* Footer */
+footer{background:var(--slate-50);border-top:1px solid var(--slate-200);padding:56px 0 0}
+.foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;padding-bottom:40px}
+.foot-brand p{font-size:13px;color:var(--slate-500);margin-top:10px;line-height:1.6}
+.foot-col h4{font-size:13px;font-weight:700;color:var(--slate-900);margin-bottom:12px}
+.foot-col a{display:block;font-size:13px;color:var(--slate-500);padding:4px 0}
+.foot-col a:hover{color:var(--slate-900)}
+.foot-bottom{border-top:1px solid var(--slate-200);padding:18px 0;text-align:center;font-size:12px;color:var(--slate-400)}
+
+/* Auth */
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 20px;background:var(--slate-50)}
+.auth-box{width:100%;max-width:420px}
+.auth-box .brand{justify-content:center;margin-bottom:24px}
+.auth-box h1{font-size:22px;font-weight:800}
+.auth-box p.hint{font-size:13px;color:var(--slate-500);margin-top:4px}
+.auth-box form{margin-top:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--slate-700);margin-bottom:6px}
+.field input{width:100%;padding:10px 12px;border:1px solid var(--slate-300);border-radius:8px;font-size:14px;outline:none;transition:border .15s}
+.field input:focus{border-color:var(--brand-500);box-shadow:0 0 0 3px var(--brand-50)}
+.auth-foot{font-size:12px;color:var(--slate-400);text-align:center;margin-top:16px}
+
+/* App shell */
+.app{display:flex;min-height:100vh;background:var(--slate-50)}
+.sidebar{width:240px;background:#fff;border-right:1px solid var(--slate-200);padding:16px;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar .brand{padding:8px;margin-bottom:16px}
+.side-nav{flex:1;display:flex;flex-direction:column;gap:2px}
+.side-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--slate-700);cursor:pointer;transition:background .15s}
+.side-link:hover{background:var(--slate-50)}
+.side-link.active{background:var(--brand-50);color:var(--brand-700)}
+.side-link svg{flex-shrink:0}
+.side-out{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:14px;color:var(--slate-500);cursor:pointer}
+.side-out:hover{background:var(--slate-50)}
+
+.app-main{flex:1;min-width:0}
+.app-topbar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:1px solid var(--slate-200)}
+.app-body{padding:32px}
+
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.page-head h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.page-head p{font-size:14px;color:var(--slate-500);margin-top:2px}
+.page-actions{display:flex;gap:8px}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);padding:18px}
+.stat-card .lbl{font-size:13px;color:var(--slate-500)}
+.stat-card .val{font-size:28px;font-weight:800;margin-top:4px}
+.val.red{color:var(--red-600)} .val.green{color:var(--green-600)} .val.amber{color:var(--amber-600)}
+
+.table-card{background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);overflow:hidden}
+.filter-bar{display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid var(--slate-200);flex-wrap:wrap}
+.chip{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--slate-200);background:#fff;color:var(--slate-600);cursor:pointer;transition:all .15s}
+.chip:hover{background:var(--slate-50)}
+.chip.active{background:var(--brand-600);color:#fff;border-color:var(--brand-600)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:var(--slate-50)}
+th{text-align:left;padding:11px 16px;font-size:11px;font-weight:700;color:var(--slate-500);text-transform:uppercase;letter-spacing:.05em}
+td{padding:13px 16px;border-top:1px solid var(--slate-100)}
+tbody tr:hover{background:var(--slate-50)}
+.td-vendor{font-weight:600}
+.td-muted{color:var(--slate-600)}
+.td-amount{font-weight:700}
+.td-issues{font-size:12px;color:var(--slate-500);max-width:280px}
+
+.badge-status{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid}
+.st-passed{background:var(--green-50);color:var(--green-700);border-color:var(--green-200)}
+.st-failed{background:var(--red-50);color:var(--red-700);border-color:var(--red-200)}
+.st-pending{background:var(--amber-50);color:var(--amber-700);border-color:var(--amber-200)}
+
+/* Upload */
+.upload-wrap{max-width:760px}
+.dropzone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:48px 24px;border:2px dashed var(--slate-300);border-radius:var(--radius);text-align:center;cursor:pointer;transition:all .15s;background:#fff}
+.dropzone:hover,.dropzone.drag{border-color:var(--brand-500);background:var(--brand-50)}
+.dropzone svg{color:var(--brand-600)}
+.dropzone .t1{font-weight:600;font-size:15px}
+.dropzone .t2{font-size:12px;color:var(--slate-500)}
+.file-list{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.file-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1px solid var(--slate-200);border-radius:8px;font-size:13px}
+.file-item .name{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-item .size{color:var(--slate-400);font-size:12px}
+
+.progress-steps{margin-top:20px;background:#fff;border:1px solid var(--slate-200);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:14px}
+.pstep{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--slate-400);transition:color .2s}
+.pstep.active{color:var(--slate-900)}
+.pstep.done{color:var(--slate-900)}
+.pstep .pico{width:28px;height:28px;border-radius:8px;background:var(--slate-100);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pstep.active .pico,.pstep.done .pico{background:var(--brand-50);color:var(--brand-600)}
+.pstep.done .pico{background:var(--green-50);color:var(--green-600)}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.result-card{margin-top:20px;border-radius:var(--radius);padding:20px;border:1px solid}
+.result-fail{background:var(--red-50);border-color:var(--red-200)}
+.result-pass{background:var(--green-50);border-color:var(--green-200)}
+.result-card h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.result-fail h3{color:var(--red-700)} .result-pass h3{color:var(--green-700)}
+.result-card ul{margin:8px 0 0 18px;font-size:13px;line-height:1.7}
+.result-fail ul{color:var(--red-700)} .result-pass ul{color:var(--green-700)}
+
+.trial-bar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--slate-500);margin-top:8px}
+.trial-bar .dot{width:6px;height:6px;border-radius:50%;background:var(--green-600)}
+
+/* Detail drawer */
+.drawer-bg{position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:100;display:flex;justify-content:flex-end}
+.drawer{width:100%;max-width:480px;background:#fff;padding:24px;overflow-y:auto;animation:slideIn .2s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer h2{font-size:18px;font-weight:800;margin-bottom:4px}
+.drawer .close{margin-left:auto;padding:4px}
+.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.drawer .field-lbl{font-size:11px;color:var(--slate-400);text-transform:uppercase;letter-spacing:.05em;font-weight:700;margin-top:16px}
+.drawer .field-val{font-size:14px;font-weight:600;margin-top:2px}
+.issue-box{background:var(--red-50);border:1px solid var(--red-200);border-radius:8px;padding:12px;font-size:13px;color:var(--red-700);margin-top:8px;line-height:1.5}
+
+/* Responsive */
+@media(max-width:900px){
+  .hero h1{font-size:38px}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:24px}
+  .feature-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .pricing-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .nav-links,.nav-right{display:none}
+  .nav-toggle{display:block}
+  .nav-mobile.open{display:block}
+  .sidebar{display:none}
+  .app-topbar{display:flex}
+  .app-body{padding:20px}
+  .sec-head h2{font-size:28px}
+  .cta h2{font-size:24px}
+}
+@media(max-width:600px){
+  .steps{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  table{font-size:12px}
+  th,td{padding:9px 10px}
+  .td-issues{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LANDING VIEW ============ -->
+<div id="view-landing">
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" onclick="go('landing')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        MESO
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-right">
+        <a class="signin" onclick="go('login')">Sign in</a>
+        <a class="btn btn-primary btn-sm" onclick="go('login')">Start free</a>
+      </div>
+      <button class="nav-toggle" onclick="toggleMobileNav()" aria-label="Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="nav-mobile" id="mobileNav">
+      <a href="#features" onclick="toggleMobileNav()">Features</a>
+      <a href="#how" onclick="toggleMobileNav()">How it works</a>
+      <a href="#pricing" onclick="toggleMobileNav()">Pricing</a>
+      <a href="#faq" onclick="toggleMobileNav()">FAQ</a>
+      <a class="btn btn-primary" onclick="go('login')">Start free trial</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <span class="badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        AI-powered 3-way matching
+      </span>
+      <h1>Stop invoice rejections before they cost you time</h1>
+      <p class="sub">MESO verifies every invoice against its PO, delivery challan, and GST compliance rules — catching errors automatically so your payments never get delayed.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" onclick="go('login')">
+          Start free — 20 verifications
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="btn btn-secondary" href="#how">See how it works</a>
+      </div>
+      <p class="hero-note">No credit card required · India & global pricing · UPI supported</p>
+    </div>
+
+    <div class="stats">
+      <div class="container">
+        <div class="stats-grid">
+          <div><div class="stat-k">98%</div><div class="stat-v">Field extraction accuracy</div></div>
+          <div><div class="stat-k">&lt; 2%</div><div class="stat-v">False-approval rate</div></div>
+          <div><div class="stat-k">5 min</div><div class="stat-v">Avg. review time per invoice</div></div>
+          <div><div class="stat-k">10+</div><div class="stat-v">GST compliance checks</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="sec bg">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Verification, not just extraction</h2>
+        <p>Any OCR can read a number. MESO checks whether that number is correct — against your PO, delivery records, and GST rules.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="card feature">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+          <h3>3-Way Matching</h3>
+          <p>Line-by-line comparison of invoice vs PO vs delivery challan — quantity, unit price, SKU, totals.</p>
+        </div>
+        <div class="card feature">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>GST Compliance Built-in</h3>
+          <p>GSTIN validation, HSN length check, CGST/SGST/IGST split, e-Invoice IRN verification.</p>
+        </div>
+        <div class="card feature">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <h3>Exception Queue</h3>
+          <p>Failed checks land in a review queue sorted by amount and due date, with source-document references.</p>
+        </div>
+        <div class="card feature">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <h3>Audit Trail</h3>
+          <p>Every verification is logged with field-level diffs. Export PDF or Excel reports anytime.</p>
+        </div>
+        <div class="card feature">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <h3>Cost-Efficient AI</h3>
+          <p>Text PDFs are parsed with rules (near-zero cost). Vision models only fire for low-confidence scans.</p>
+        </div>
+        <div class="card feature">
+          <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <h3>Withhold &gt; Guess</h3>
+          <p>Low-confidence fields are withheld for human review — never silently guessed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="sec">
+    <div class="container">
+      <div class="sec-head"><h2>How MESO works</h2></div>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><h3>Upload documents</h3><p>Invoice, PO, and delivery proof — PDF or photo.</p></div>
+        <div class="step"><div class="step-num">02</div><h3>Extract &amp; structure</h3><p>MESO extracts line items, taxes, and totals.</p></div>
+        <div class="step"><div class="step-num">03</div><h3>Verify everything</h3><p>Arithmetic, 3-way match, and GST rules run automatically.</p></div>
+        <div class="step"><div class="step-num">04</div><h3>Review &amp; approve</h3><p>Only exceptions need your attention. Approve the rest in bulk.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="sec bg">
+    <div class="container">
+      <div class="sec-head">
+        <h2>Simple, transparent pricing</h2>
+        <p>Dual pricing for India (₹) and international markets ($). Annual plans save 20%.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="card price-card">
+          <h3>Starter</h3>
+          <div class="price-row"><span class="price-inr">₹999</span><span class="price-usd">/mo · $29/mo</span></div>
+          <p class="price-vol">100 verifications included</p>
+          <p class="price-over">Overage: ₹15 / $0.10 per extra</p>
+          <ul class="price-feats">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>3-way matching</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Arithmetic &amp; GST checks</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Exception queue</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Email support</li>
+          </ul>
+          <button class="btn btn-secondary btn-block" onclick="go('login')">Start free trial</button>
+        </div>
+
+        <div class="card price-card pop">
+          <span class="pop-tag">Most popular</span>
+          <h3>Growth</h3>
+          <div class="price-row"><span class="price-inr">₹2,999</span><span class="price-usd">/mo · $79/mo</span></div>
+          <p class="price-vol">500 verifications included</p>
+          <p class="price-over">Overage: ₹10 / $0.08 per extra</p>
+          <ul class="price-feats">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Everything in Starter</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>GSTIN &amp; e-Invoice IRN validation</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Audit report export (PDF/Excel)</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Priority support</li>
+          </ul>
+          <button class="btn btn-primary btn-block" onclick="go('login')">Start free trial</button>
+        </div>
+
+        <div class="card price-card">
+          <h3>Business</h3>
+          <div class="price-row"><span class="price-inr">₹4,999</span><span class="price-usd">/mo · $99/mo</span></div>
+          <p class="price-vol">1,500 verifications included</p>
+          <p class="price-over">Overage: ₹8 / $0.06 per extra</p>
+          <ul class="price-feats">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Everything in Growth</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Custom verification rules</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Multi-user roles</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>API access</li>
+          </ul>
+          <button class="btn btn-secondary btn-block" onclick="go('login')">Start free trial</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="sec">
+    <div class="container">
+      <div class="sec-head"><h2>Frequently asked questions</h2></div>
+      <div class="faq">
+        <details class="card">
+          <summary>How is MESO different from OCR tools?</summary>
+          <p>OCR reads text. MESO verifies whether the invoice is correct against your PO, delivery records, and GST rules — and flags discrepancies before payment.</p>
+        </details>
+        <details class="card">
+          <summary>Do you support Indian GST invoices?</summary>
+          <p>Yes. GSTIN validation, HSN length checks, CGST/SGST/IGST splits, and e-Invoice IRN verification are built-in.</p>
+        </details>
+        <details class="card">
+          <summary>Is my document data safe?</summary>
+          <p>Documents are stored per-tenant in encrypted storage. We never use your documents to train models. You can delete data anytime via API.</p>
+        </details>
+        <details class="card">
+          <summary>What happens on low-confidence scans?</summary>
+          <p>MESO withholds the field for human review instead of guessing. We optimize for low false-approval rate, not 100% automation.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container">
+      <h2>Catch invoice errors before they become payment delays</h2>
+      <button class="btn btn-white" onclick="go('login')">
+        Start free trial
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <div class="brand">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+            MESO
+          </div>
+          <p>AI invoice verification for SMBs. Stop payment delays before they happen.</p>
+        </div>
+        <div class="foot-col"><h4>Product</h4><a href="#features">Features</a><a href="#pricing">Pricing</a><a>Integrations</a><a>Changelog</a></div>
+        <div class="foot-col"><h4>Company</h4><a>About</a><a>Blog</a><a>Careers</a><a>Contact</a></div>
+        <div class="foot-col"><h4>Legal</h4><a>Privacy</a><a>Terms</a><a>Security</a><a>DPA</a></div>
+      </div>
+      <div class="foot-bottom">© <span id="year"></span> MESO Technologies. All rights reserved.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ LOGIN VIEW ============ -->
+<div id="view-login" class="hidden">
+  <div class="auth-page">
+    <div class="auth-box">
+      <a class="brand" onclick="go('landing')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        MESO
+      </a>
+      <div class="card">
+        <h1>Sign in to MESO</h1>
+        <p class="hint">Start your free trial — 20 verifications included</p>
+        <form onsubmit="handleLogin(event)">
+          <div class="field">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required placeholder="you@company.com" value="demo@meso.app" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="loginPass" required placeholder="••••••••" value="demo1234" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Continue</button>
+        </form>
+        <p class="auth-foot">By continuing you agree to our Terms &amp; Privacy Policy.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD VIEW ============ -->
+<div id="view-dashboard" class="hidden">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" onclick="go('landing')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        MESO
+      </a>
+      <nav class="side-nav">
+        <a class="side-link active" onclick="go('dashboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Verification queue
+        </a>
+        <a class="side-link" onclick="go('upload')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload documents
+        </a>
+        <a class="side-link" onclick="alert('Settings — coming soon in this demo.')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </a>
+      </nav>
+      <a class="side-out" onclick="go('landing')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign out
+      </a>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <span class="brand" onclick="go('landing')">MESO</span>
+        <button class="btn btn-primary btn-sm" onclick="go('upload')">Upload</button>
+      </header>
+
+      <div class="app-body">
+        <div class="page-head">
+          <div>
+            <h1>Verification queue</h1>
+            <p>Review exceptions and approve verified invoices.</p>
+            <div class="trial-bar"><span class="dot"></span><span id="trialText">20 free verifications remaining</span></div>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary btn-sm" onclick="exportReport()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export report
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="go('upload')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload
+            </button>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-card"><div class="lbl">Failed checks</div><div class="val red" id="statFailed">0</div></div>
+          <div class="stat-card"><div class="lbl">Passed</div><div class="val green" id="statPassed">0</div></div>
+          <div class="stat-card"><div class="lbl">Needs review</div><div class="val amber" id="statPending">0</div></div>
+          <div class="stat-card"><div class="lbl">Total this month</div><div class="val" id="statTotal">0</div></div>
+        </div>
+
+        <div class="table-card">
+          <div class="filter-bar" id="filterBar">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="failed">Failed</button>
+            <button class="chip" data-filter="pending">Needs review</button>
+            <button class="chip" data-filter="passed">Passed</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Vendor</th>
+                <th>Invoice</th>
+                <th>PO</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Issues</th>
+              </tr>
+            </thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ UPLOAD VIEW ============ -->
+<div id="view-upload" class="hidden">
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" onclick="go('landing')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+        MESO
+      </a>
+      <nav class="side-nav">
+        <a class="side-link" onclick="go('dashboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Verification queue
+        </a>
+        <a class="side-link active" onclick="go('upload')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload documents
+        </a>
+        <a class="side-link" onclick="alert('Settings — coming soon in this demo.')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </a>
+      </nav>
+      <a class="side-out" onclick="go('landing')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign out
+      </a>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <span class="brand" onclick="go('landing')">MESO</span>
+        <button class="btn btn-primary btn-sm" onclick="go('dashboard')">Queue</button>
+      </header>
+
+      <div class="app-body">
+        <div class="upload-wrap">
+          <div class="page-head">
+            <div>
+              <h1>Upload documents</h1>
+              <p>Upload invoice, PO, and delivery proof together for 3-way matching.</p>
+            </div>
+          </div>
+
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="t1">Click to upload or drag files here</div>
+            <div class="t2">PDF, JPG, PNG — up to 10 MB each</div>
+            <input type="file" id="fileInput" multiple class="hidden" />
+          </div>
+
+          <div class="file-list" id="fileList"></div>
+
+          <div class="progress-steps hidden" id="progressSteps">
+            <div class="pstep" data-step="1">
+              <div class="pico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+              <span>Uploading documents</span>
+            </div>
+            <div class="pstep" data-step="2">
+              <div class="pico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+              <span>Extracting fields from documents</span>
+            </div>
+            <div class="pstep" data-step="3">
+              <div class="pico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+              <span>Running arithmetic, 3-way match &amp; GST checks</span>
+            </div>
+            <div class="pstep" data-step="4">
+              <div class="pico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <span>Verification complete</span>
+            </div>
+          </div>
+
+          <div id="uploadResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DETAIL DRAWER ============ -->
+<div id="drawerRoot"></div>
+
+<script>
+/* ========================================================
+   MESO — Client-side demo app
+   ======================================================== */
+
+/* ---------- Sample verification data ---------- */
+const seedData = [
+  {
+    id: "ver_001",
+    vendor: "Kumar Industrial Supplies",
+    invoiceNo: "INV-2025-0341",
+    poNo: "PO-8842",
+    amount: "₹1,24,500",
+    date: "2025-03-12",
+    status: "failed",
+    issues: [
+      "Quantity mismatch: Invoice 120 vs PO 100 (line 2)",
+      "Unit price differs by ₹45 (line 2)"
+    ]
+  },
+  {
+    id: "ver_002",
+    vendor: "Sharma Logistics Pvt Ltd",
+    invoiceNo: "INV-2025-0119",
+    poNo: "PO-8790",
+    amount: "₹48,200",
+    date: "2025-03-11",
+    status: "passed",
+    issues: []
+  },
+  {
+    id: "ver_003",
+    vendor: "Global Tech Exports",
+    invoiceNo: "INV-2025-0077",
+    poNo: "PO-8765",
+    amount: "₹2,10,000",
+    date: "2025-03-10",
+    status: "pending",
+    issues: ["Low-confidence OCR on line 3 — withheld for review"]
+  },
+  {
+    id: "ver_004",
+    vendor: "Anand Packaging",
+    invoiceNo: "INV-2025-0455",
+    poNo: "PO-8851",
+    amount: "₹36,750",
+    date: "2025-03-09",
+    status: "failed",
+    issues: [
+      "GSTIN format invalid",
+      "CGST/SGST split does not sum to total tax"
+    ]
+  },
+  {
+    id: "ver_005",
+    vendor: "Mehta Textiles",
+    invoiceNo: "INV-2025-0222",
+    poNo: "PO-8800",
+    amount: "₹89,000",
+    date: "2025-03-08",
+    status: "passed",
+    issues: []
+  }
+];
+
+/* ---------- State (persisted in localStorage) ---------- */
+const STORAGE_KEY = "meso_state_v1";
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { queue: seedData, trialLeft: 20 };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+/* ---------- Router ---------- */
+const views = ["landing", "login", "dashboard", "upload"];
+function go(view) {
+  views.forEach(v => {
+    document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
+  });
+  window.scrollTo({ top: 0, behavior: "instant" });
+  document.getElementById("mobileNav").classList.remove("open");
+  if (view === "dashboard") renderQueue();
+  if (view === "upload") resetUpload();
+}
+
+function toggleMobileNav() {
+  document.getElementById("mobileNav").classList.toggle("open");
+}
+
+/* ---------- Login ---------- */
+function handleLogin(e) {
+  e.preventDefault();
+  go("dashboard");
+}
+
+/* ---------- Dashboard render ---------- */
+let activeFilter = "all";
+
+function renderQueue() {
+  const q = state.queue || [];
+  const failed = q.filter(v => v.status === "failed").length;
+  const passed = q.filter(v => v.status === "passed").length;
+  const pending = q.filter(v => v.status === "pending").length;
+
+  document.getElementById("statFailed").textContent = failed;
+  document.getElementById("statPassed").textContent = passed;
+  document.getElementById("statPending").textContent = pending;
+  document.getElementById("statTotal").textContent = q.length;
+
+  const trialEl = document.getElementById("trialText");
+  if (trialEl) {
+    trialEl.textContent = state.trialLeft > 0
+      ? state.trialLeft + " free verifications remaining"
+      : "Free trial exhausted — upgrade to continue";
+  }
+
+  const filtered = activeFilter === "all"
+    ? q
+    : q.filter(v => v.status === activeFilter);
+
+  const tbody = document.getElementById("queueBody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--slate-400)">No verifications in this view.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(v => `
+    <tr onclick="openDetail('${v.id}')" style="cursor:pointer">
+      <td class="td-vendor">${escapeHtml(v.vendor)}</td>
+      <td class="td-muted">${escapeHtml(v.invoiceNo)}</td>
+      <td class="td-muted">${escapeHtml(v.poNo)}</td>
+      <td class="td-amount">${escapeHtml(v.amount)}</td>
+      <td><span class="badge-status st-${v.status}">${statusLabel(v.status)}</span></td>
+      <td class="td-issues">${v.issues.length ? escapeHtml(v.issues.join(" · ")) : "—"}</td>
+    </tr>
+  `).join("");
+}
+
+function statusLabel(s) {
+  return { passed: "Passed", failed: "Failed", pending: "Needs review" }[s] || s;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+/* ---------- Filter chips ---------- */
+document.getElementById("filterBar").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll("#filterBar .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active");
+  activeFilter = chip.dataset.filter;
+  renderQueue();
+});
+
+/* ---------- Detail drawer ---------- */
+function openDetail(id) {
+  const v = state.queue.find(x => x.id === id);
+  if (!v) return;
+  const root = document.getElementById("drawerRoot");
+  root.innerHTML = `
+    <div class="drawer-bg" onclick="if(event.target===this) closeDetail()">
+      <div class="drawer">
+        <div class="drawer-head">
+          <div>
+            <h2>${escapeHtml(v.vendor)}</h2>
+            <span class="badge-status st-${v.status}">${statusLabel(v.status)}</span>
+          </div>
+          <button class="close" onclick="closeDetail()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="field-lbl">Invoice number</div>
+        <div class="field-val">${escapeHtml(v.invoiceNo)}</div>
+
+        <div class="field-lbl">PO number</div>
+        <div class="field-val">${escapeHtml(v.poNo)}</div>
+
+        <div class="field-lbl">Amount</div>
+        <div class="field-val">${escapeHtml(v.amount)}</div>
+
+        <div class="field-lbl">Date</div>
+        <div class="field-val">${escapeHtml(v.date)}</div>
+
+        <div class="field-lbl">Issues</div>
+        ${v.issues.length
+          ? v.issues.map(i => `<div class="issue-box">${escapeHtml(i)}</div>`).join("")
+          : `<div class="field-val" style="color:var(--green-700)">No issues detected — ready to approve.</div>`
+        }
+
+        <div style="display:flex;gap:8px;margin-top:24px">
+          ${v.status !== "passed"
+            ? `<button class="btn btn-primary" style="flex:1" onclick="approveVerification('${v.id}')">Override &amp; approve</button>`
+            : `<button class="btn btn-secondary" style="flex:1" onclick="closeDetail()">Close</button>`
+          }
+          <button class="btn btn-secondary" onclick="closeDetail()">Close</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function closeDetail() {
+  document.getElementById("drawerRoot").innerHTML = "";
+}
+
+function approveVerification(id) {
+  const v = state.queue.find(x => x.id === id);
+  if (!v) return;
+  v.status = "passed";
+  v.issues = [];
+  saveState();
+  closeDetail();
+  renderQueue();
+}
+
+/* ---------- Export report ---------- */
+function exportReport() {
+  const rows = state.queue.map(v => [
+    v.vendor, v.invoiceNo, v.poNo, v.amount, v.date,
+    statusLabel(v.status), v.issues.join(" | ") || "-"
+  ]);
+  const csv = [
+    ["Vendor", "Invoice", "PO", "Amount", "Date", "Status", "Issues"].join(","),
+    ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+  ].join("\n");
+
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "meso-verification-report.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------- Upload flow ---------- */
+let uploadedFiles = [];
+let uploadRunning = false;
+
+function resetUpload() {
+  uploadedFiles = [];
+  uploadRunning = false;
+  document.getElementById("fileList").innerHTML = "";
+  document.getElementById("progressSteps").classList.add("hidden");
+  document.getElementById("uploadResult").innerHTML = "";
+  document.querySelectorAll(".pstep").forEach(p => p.classList.remove("active", "done"));
+  document.getElementById("fileInput").value = "";
+}
+
+document.getElementById("fileInput").addEventListener("change", (e) => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  uploadedFiles = files;
+  renderFileList();
+  runVerification();
+});
+
+/* drag & drop */
+const dz = document.getElementById("dropzone");
+["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault(); dz.classList.add("drag");
+}));
+["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => {
+  e.preventDefault(); dz.classList.remove("drag");
+}));
+dz.addEventListener("drop", (e) => {
+  const files = Array.from(e.dataTransfer.files || []);
+  if (!files.length) return;
+  uploadedFiles = files;
+  renderFileList();
+  runVerification();
+});
+
+function renderFileList() {
+  document.getElementById("fileList").innerHTML = uploadedFiles.map(f => `
+    <div class="file-item">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--brand-600);flex-shrink:0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span class="name">${escapeHtml(f.name)}</span>
+      <span class="size">${(f.size / 1024).toFixed(1)} KB</span>
+    </div>
+  `).join("");
+}
+
+function runVerification() {
+  if (uploadRunning) return;
+  uploadRunning = true;
+
+  const stepsEl = document.getElementById("progressSteps");
+  stepsEl.classList.remove("hidden");
+  document.getElementById("uploadResult").innerHTML = "";
+  document.querySelectorAll(".pstep").forEach(p => p.classList.remove("active", "done"));
+
+  const steps = ["1", "2", "3", "4"].map(n => stepsEl.querySelector(`[data-step="${n}"]`));
+  let i = 0;
+
+  function tick() {
+    if (i >= steps.length) return;
+    steps[i].classList.add("active");
+    setTimeout(() => {
+      steps[i].classList.remove("active");
+      steps[i].classList.add("done");
+      i++;
+      if (i < steps.length) {
+        tick();
+      } else {
+        finishVerification();
+      }
+    }, i === 2 ? 1400 : 900);
+  }
+  tick();
+}
+
+function finishVerification() {
+  uploadRunning = false;
+
+  if (state.trialLeft > 0) {
+    state.trialLeft = Math.max(0, state.trialLeft - 1);
+    saveState();
+  }
+
+  /* Randomly decide outcome for demo */
+  const willFail = Math.random() < 0.7;
+  const firstFile = uploadedFiles[0]?.name || "uploaded invoice";
+  const vendorMap = [
+    "Kumar Industrial Supplies", "Sharma Logistics Pvt Ltd",
+    "Global Tech Exports", "Anand Packaging", "Mehta Textiles",
+    "Bharat Auto Components"
+  ];
+  const vendor = vendorMap[Math.floor(Math.random() * vendorMap.length)];
+  const invNo = "INV-2025-0" + (100 + Math.floor(Math.random() * 899));
+  const poNo = "PO-" + (8700 + Math.floor(Math.random() * 200));
+  const amt = "₹" + (Math.floor(Math.random() * 200000) + 10000).toLocaleString("en-IN");
+
+  let issues = [];
+  if (willFail) {
+    const possible = [
+      "Quantity mismatch: Invoice 120 vs PO 100 (line 2)",
+      "Unit price differs by ₹45 (line 2)",
+      "GSTIN format invalid",
+      "CGST/SGST split does not sum to total tax",
+      "Duplicate invoice number detected"
+    ];
+    issues = possible.slice(0, 1 + Math.floor(Math.random() * 2));
+  }
+
+  const status = willFail ? "failed" : "passed";
+  const today = new Date().toISOString().slice(0, 10);
+
+  /* Add to queue */
+  state.queue.unshift({
+    id: "ver_" + Date.now(),
+    vendor, invoiceNo: invNo, poNo, amount: amt, date: today,
+    status, issues
+  });
+  saveState();
+
+  /* Render result */
+  const resultEl = document.getElementById("uploadResult");
+  if (willFail) {
+    resultEl.innerHTML = `
+      <div class="result-card result-fail">
+        <h3>${issues.length} issue${issues.length > 1 ? "s" : ""} detected</h3>
+        <p style="font-size:13px;color:var(--red-700);margin-top:4px">${escapeHtml(vendor)} · ${escapeHtml(invNo)}</p>
+        <ul>${issues.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="go('dashboard')">Review in queue</button>
+          <button class="btn btn-primary btn-sm" onclick="resetUpload()">Verify another</button>
+        </div>
+      </div>
+    `;
+  } else {
+    resultEl.innerHTML = `
+      <div class="result-card result-pass">
+        <h3>All checks passed ✓</h3>
+        <p style="font-size:13px;color:var(--green-700);margin-top:4px">${escapeHtml(vendor)} · ${escapeHtml(invNo)}</p>
+        <ul><li>Arithmetic verified</li><li>3-way match confirmed</li><li>GST compliance OK</li></ul>
+        <div style="margin-top:14px;display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="go('dashboard')">View in queue</button>
+          <button class="btn btn-primary btn-sm" onclick="resetUpload()">Verify another</button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+/* ---------- Init ---------- */
+document.getElementById("year").textContent = new Date().getFullYear();
+go("landing");
+</script>
+</body>
+</html>
